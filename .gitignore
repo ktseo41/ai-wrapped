@@ -1,0 +1,6 @@
+.DS_Store
+ai-wrapped-*/
+__pycache__/
+*.pyc
+.impeccable/
+.playwright-mcp/

@@ -1,0 +1,702 @@
+{
+ "_meta": {
+  "note": "예시용 가짜 데이터. 이름, 프로젝트, 숫자는 모두 지어낸 값이다. 배열은 짧게 줄였다(실제는 시간대 24칸, 히트맵은 기간 일수만큼, 월별은 12칸).",
+  "name": "Alex",
+  "period": "2026-01-01–2026-12-31",
+  "snapshot": "2026-12-31",
+  "usd_krw": 1400.0,
+  "sources": {
+   "main": "stats.json",
+   "paid": "billing-summary.md",
+   "adoption": "adoption.json"
+  },
+  "prompt_basis": "사람이 직접 친 프롬프트만. 작업 알림, 세션 간 메시지, 위임 지시, 비대화형 실행(codex exec, claude -p 등)의 입력은 뺐다.",
+  "hardcoded": []
+ },
+ "c01_opening": {
+  "name": "Alex",
+  "period_start": "2026-01-01",
+  "period_end": "2026-12-31",
+  "days": 365,
+  "devices": 2,
+  "device_names": [
+   "laptop",
+   "desktop"
+  ],
+  "tools": 3,
+  "tool_names": [
+   "claude",
+   "codex",
+   "gemini"
+  ],
+  "sessions": 1240,
+  "per_day": 3.4
+ },
+ "c03_time": {
+  "hours": [
+   3,
+   1,
+   0,
+   0,
+   0,
+   0,
+   2,
+   9,
+   24,
+   40,
+   55,
+   60,
+   46,
+   80,
+   86,
+   63,
+   70,
+   76,
+   57,
+   50,
+   54,
+   44,
+   26,
+   0
+  ],
+  "total_prompts": 846,
+  "peak_hour": 14,
+  "peak_count": 86,
+  "second_hour": 13,
+  "second_count": 80,
+  "third_hour": 17,
+  "third_count": 76,
+  "gap_1_2": 6,
+  "peak_window": [
+   13,
+   17
+  ],
+  "peak_window_count": 299,
+  "evening_window": [
+   19,
+   22
+  ],
+  "evening_window_count": 174,
+  "blocks_pct": {
+   "새벽 0–5시": 0.5,
+   "오전 6–11시": 22.5,
+   "오후 12–17시": 49.8,
+   "저녁 18–23시": 27.3
+  },
+  "weekend_pct": 18.2,
+  "top_weekday": "화",
+  "top_weekday_count": 151,
+  "weekday_counts": {
+   "월": 140,
+   "화": 151,
+   "수": 137,
+   "목": 129,
+   "금": 135,
+   "토": 80,
+   "일": 74
+  },
+  "basis": "사람 프롬프트 시각(로컬 시간대)"
+ },
+ "c04_topics": {
+  "prompt_count": 846,
+  "session_count": 1240,
+  "categories": [
+   {
+    "key": "code",
+    "label": "코드 작업",
+    "prompt_count": 402,
+    "include_pct": 47.5,
+    "primary_count": 350,
+    "primary_pct": 41.4
+   },
+   {
+    "key": "ui_design",
+    "label": "UI·디자인",
+    "prompt_count": 160,
+    "include_pct": 18.9,
+    "primary_count": 121,
+    "primary_pct": 14.3
+   },
+   {
+    "key": "writing_docs",
+    "label": "글쓰기·번역",
+    "prompt_count": 98,
+    "include_pct": 11.6,
+    "primary_count": 80,
+    "primary_pct": 9.5
+   },
+   {
+    "key": "other",
+    "label": "기타",
+    "prompt_count": 210,
+    "include_pct": 24.8,
+    "primary_count": 210,
+    "primary_pct": 24.8
+   }
+  ],
+  "counseling_prompts": 12,
+  "counseling_primary": 7,
+  "counseling_sessions": 5,
+  "counseling_pct": 1.4,
+  "basis": "키워드, 쓴 도구, 편집한 파일 확장자로 이 컴퓨터 안에서 분류"
+ },
+ "c06_tokens": {
+  "headline": 48200000,
+  "input_noncache": 9100000,
+  "output": 5300000,
+  "cache_write": 33800000,
+  "cache_read": 512000000,
+  "book_tokens_assumed": 175000,
+  "books": 275,
+  "books_per_usage_day": 1.2,
+  "usage_days": 231,
+  "cache_read_vs_headline": 10.6,
+  "backfill_headline_separate": 0,
+  "t": {
+   "headline": "4,820만",
+   "cache_read": "5.1억"
+  },
+  "basis": "헤드라인 = 입력 + 출력 + 캐시 쓰기. 캐시 읽기는 따로"
+ },
+ "c07_payback": {
+  "payback_multiple": 4.3,
+  "paid_usd": 240.0,
+  "paid_krw": 336000,
+  "usd": 1020.0,
+  "krw": 1428000,
+  "api_usd": 1020.0,
+  "api_krw": 1428000,
+  "paid_per_day_krw": 920,
+  "coffee_krw_assumed": 4500,
+  "estimated_percent": 0.0,
+  "companies": [
+   {
+    "name": "Anthropic",
+    "covers": "claude",
+    "paid_usd": 120.0,
+    "paid_krw": 168000,
+    "api_usd": 650.0,
+    "multiple": 5.4
+   },
+   {
+    "name": "OpenAI",
+    "covers": "codex",
+    "paid_usd": 120.0,
+    "paid_krw": 168000,
+    "api_usd": 370.0,
+    "multiple": 3.1
+   }
+  ],
+  "t": {
+   "paid_man": "33.6만",
+   "api_man": "143만",
+   "paid_man1": "33.6만"
+  },
+  "basis": "API 환산 ÷ 실제 구독료. 가격표 기준일 2026-12-31"
+ },
+ "c08_model_eras": {
+  "monthly_tools": [
+   {
+    "m": 1,
+    "total": 60,
+    "by_tool": {
+     "claude": 20,
+     "codex": 40
+    },
+    "top_tool": "codex",
+    "top_name": "Codex",
+    "top_pct": 66.7
+   },
+   {
+    "m": 6,
+    "total": 75,
+    "by_tool": {
+     "claude": 38,
+     "codex": 37
+    },
+    "top_tool": "claude",
+    "top_name": "Claude Code",
+    "top_pct": 50.7
+   },
+   {
+    "m": 12,
+    "total": 90,
+    "by_tool": {
+     "claude": 63,
+     "codex": 20,
+     "gemini": 7
+    },
+    "top_tool": "claude",
+    "top_name": "Claude Code",
+    "top_pct": 70.0
+   }
+  ],
+  "codex_lead_months": [
+   1,
+   2,
+   3
+  ],
+  "claude_lead_months": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "claude_takeover_month": 4,
+  "year_prompts_by_tool": {
+   "claude": 480,
+   "codex": 330,
+   "gemini": 36
+  },
+  "year_prompts": 846,
+  "window": {
+   "start": "2026-11-01",
+   "end_inclusive": "2026-12-31",
+   "headline_tokens": 9600000,
+   "tools": {
+    "claude": {
+     "tokens": 6200000,
+     "pct": 64.6
+    },
+    "codex": {
+     "tokens": 3000000,
+     "pct": 31.2
+    },
+    "gemini": {
+     "tokens": 400000,
+     "pct": 4.2
+    }
+   },
+   "top_models": [
+    {
+     "id": "example-model-large",
+     "name": "Example Large",
+     "tokens": 5100000,
+     "pct": 53.1
+    },
+    {
+     "id": "example-model-coder",
+     "name": "Example Coder",
+     "tokens": 3000000,
+     "pct": 31.2
+    }
+   ],
+   "backfill": {
+    "used": false,
+    "days": 0,
+    "tokens": 0,
+    "source": "none"
+   },
+   "log_tokens": 9600000,
+   "backfill_tokens": 0
+  },
+  "model_names_count": 7,
+  "basis": "1년 비교는 사람 프롬프트 수, 모델 점유율은 모든 도구 기록이 있는 공통 기간만"
+ },
+ "c12_long_projects": {
+  "top5": [
+   {
+    "name": "todo-app",
+    "first": "2026-01-08",
+    "last": "2026-12-20",
+    "span_days": 347,
+    "usage_days": 96
+   },
+   {
+    "name": "recipe-bot",
+    "first": "2026-03-02",
+    "last": "2026-11-30",
+    "span_days": 274,
+    "usage_days": 41
+   },
+   {
+    "name": "dotfiles",
+    "first": "2026-02-11",
+    "last": "2026-10-05",
+    "span_days": 237,
+    "usage_days": 18
+   }
+  ],
+  "basis": "첫 사용일부터 마지막 사용일까지"
+ },
+ "c13_graveyard": {
+  "by_month": [
+   {
+    "m": 3,
+    "count": 4
+   },
+   {
+    "m": 7,
+    "count": 6
+   },
+   {
+    "m": 11,
+    "count": 9
+   }
+  ],
+  "count": 19,
+  "projects_total": 42,
+  "pct": 45.2,
+  "peak_month": 11,
+  "peak_count": 9,
+  "second_month": 7,
+  "second_count": 6,
+  "oct_nov": 9,
+  "oct_nov_pct": 47.4,
+  "basis": "하루만 쓴 프로젝트. 이름 대신 달별 개수"
+ },
+ "c14_busiest": {
+  "date": "2026-09-17",
+  "tokens": 1900000,
+  "cost_usd": 41.5,
+  "is_most_expensive_day": true,
+  "project": "todo-app",
+  "project_tokens": 1300000,
+  "project_pct": 68.4,
+  "second_project": "recipe-bot",
+  "second_project_tokens": 400000,
+  "sessions_started": 14,
+  "subagent_sessions": 5,
+  "interactive_sessions": 9,
+  "first_start": "09:12",
+  "last_start": "23:40",
+  "tool": "claude",
+  "tool_pct": 81.0,
+  "model": "Example Large",
+  "model_pct": 77.0,
+  "device": "laptop",
+  "starts_by_hour": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   2,
+   1,
+   0,
+   1,
+   2,
+   2,
+   1,
+   0,
+   1,
+   0,
+   1,
+   1,
+   0,
+   1
+  ],
+  "avg_day_tokens": 208000,
+  "times_avg": 9.1,
+  "books": 11,
+  "t": {
+   "tokens_man": "190만"
+  },
+  "basis": "하루 헤드라인 토큰 최대"
+ },
+ "c15_long_session": {
+  "top3": [
+   {
+    "hours": 6.5,
+    "messages": 412,
+    "tool": "claude",
+    "device": "laptop",
+    "project": "todo-app",
+    "start": "2026-09-17T14:02",
+    "end": "2026-09-17T20:32"
+   },
+   {
+    "hours": 4.1,
+    "messages": 230,
+    "tool": "codex",
+    "device": "desktop",
+    "project": "recipe-bot",
+    "start": "2026-05-03T10:15",
+    "end": "2026-05-03T14:21"
+   }
+  ],
+  "compactions": 37,
+  "interrupts": 112,
+  "basis": "메시지 간격 30분 이하 구간의 합"
+ },
+ "c16_streak": {
+  "heat_values": [
+   0,
+   3,
+   5,
+   2,
+   0,
+   0,
+   7,
+   9,
+   4,
+   1,
+   0,
+   6,
+   8,
+   2
+  ],
+  "heat_kind": [
+   0,
+   2,
+   2,
+   2,
+   0,
+   0,
+   2,
+   2,
+   2,
+   1,
+   0,
+   2,
+   2,
+   2
+  ],
+  "heat_kind_legend": "2=대화 기록, 1=입력 기록만, 0=기록 없음",
+  "days_any_record": 231,
+  "days_token": 220,
+  "days_backfill_only": 0,
+  "days_history_only": 11,
+  "streak": 23,
+  "streak_start": "2026-09-01",
+  "streak_end": "2026-09-23",
+  "current": 4,
+  "usage_days_with_backfill": 231,
+  "tokens_only": {
+   "days": 220,
+   "longest": 19,
+   "start": "2026-09-01",
+   "end": "2026-09-19",
+   "current": 4
+  },
+  "with_history": {
+   "days": 231,
+   "longest": 23,
+   "start": "2026-09-01",
+   "end": "2026-09-23"
+  },
+  "basis": "기록이 남은 날 기준. 기준을 카드에 적는다"
+ },
+ "c17_anger": {
+  "prompts": 846,
+  "anger": 31,
+  "pct": 3.7,
+  "per_100": 4,
+  "most_scolded": [
+   {
+    "model": "example-model-coder",
+    "name": "Example Coder",
+    "prompts": 300,
+    "anger": 15,
+    "pct": 5.0
+   },
+   {
+    "model": "example-model-large",
+    "name": "Example Large",
+    "prompts": 480,
+    "anger": 14,
+    "pct": 2.9
+   }
+  ],
+  "gap_1_2_pp": 2.1,
+  "min_sample": 100,
+  "top_hour_by_count": {
+   "hour": 22,
+   "anger": 5,
+   "prompts": 39
+  },
+  "top_hour_by_ratio_200plus": {
+   "hour": 14,
+   "anger": 4,
+   "prompts": 86,
+   "pct": 4.7
+  },
+  "top_weekday_by_count": {
+   "weekday": "목",
+   "anger": 7,
+   "prompts": 129
+  },
+  "top_weekday_by_ratio": {
+   "weekday": "목",
+   "pct": 5.4
+  },
+  "weekday": [
+   {
+    "weekday": "목",
+    "anger": 7,
+    "prompts": 129,
+    "pct": 5.4
+   },
+   {
+    "weekday": "일",
+    "anger": 1,
+    "prompts": 74,
+    "pct": 1.4
+   }
+  ],
+  "angriest_day": {
+   "date": "2026-09-17",
+   "anger": 4,
+   "prompts": 40,
+   "pct": 10.0
+  },
+  "monthly": [
+   {
+    "m": 9,
+    "prompts": 120,
+    "anger": 9,
+    "pct": 7.5
+   },
+   {
+    "m": 12,
+    "prompts": 90,
+    "anger": 2,
+    "pct": 2.2
+   }
+  ],
+  "basis": "화남·좌절·욕을 한 묶음으로, 원문 없이 개수만"
+ },
+ "c18_habits": {
+  "top_phrases": [
+   {
+    "phrase": "진행해",
+    "count": 64,
+    "variants": 5,
+    "example": "좋아 진행해"
+   },
+   {
+    "phrase": "테스트 돌려 줘",
+    "count": 22,
+    "variants": 3,
+    "example": "테스트 돌려 줘"
+   }
+  ],
+  "phrase_basis": "같은 뜻의 짧은 문장을 의도 묶음으로 합침. 3번 이상만",
+  "top_slash": [
+   {
+    "command": "/clear",
+    "count": 40
+   },
+   {
+    "command": "/compact",
+    "count": 18
+   }
+  ],
+  "monthly_median_chars": [
+   {
+    "m": 1,
+    "median": 48.0,
+    "mean": 71,
+    "prompts": 60
+   },
+   {
+    "m": 12,
+    "median": 31.0,
+    "mean": 55,
+    "prompts": 90
+   }
+  ],
+  "min_month": 12,
+  "min_median": 31.0,
+  "gratitude": 61,
+  "gratitude_pct": 7.2,
+  "satisfaction": 40,
+  "apology": 3,
+  "prompts": 846,
+  "jin_haeng_family": 64,
+  "jin_haeng_variants": 5,
+  "jin_haeng_basis": "\"진행\"이 들어간 짧은 승인 문장 묶음",
+  "progress_ask": 12,
+  "basis": "사람 프롬프트만, 숫자만 저장"
+ },
+ "c19_first_last": {
+  "first": {
+   "date": "2026-01-02",
+   "time": "10:14",
+   "tool": "codex",
+   "project": "todo-app",
+   "device": "laptop",
+   "excerpt": "할 일 목록에 마감일 필드를"
+  },
+  "last": {
+   "date": "2026-12-30",
+   "time": "23:02",
+   "tool": "claude",
+   "project": "recipe-bot",
+   "device": "desktop",
+   "excerpt": "올해 마지막으로 정리만 해"
+  },
+  "days_between": 362,
+  "cut": "앞 15자",
+  "basis": "슬래시 명령과 짧은 맞장구는 건너뜀"
+ },
+ "c20_persona": {
+  "title": "오후의 리팩터러",
+  "evidence": {
+   "agent_ops_topic_pct": 6.0,
+   "agent_ops_rank": 5,
+   "subagent_response_pct": 12.0,
+   "codex_delegated_sessions": 40,
+   "codex_exec_sessions": 25,
+   "claude_subagent_calls": 210,
+   "models_used": 7,
+   "tools": 3
+  },
+  "basis": "근거 지표 2–3개를 카드에 같이 표시"
+ },
+ "c21_share": {
+  "tokens": 48200000,
+  "tokens_t": "4,820만",
+  "payback_multiple": 4.3,
+  "usage_days": 231,
+  "usage_days_tokens_only": 220,
+  "streak": 23,
+  "sessions": 1240,
+  "persona": "오후의 리팩터러",
+  "angriest_or_fun": {
+   "top_phrase": "진행해",
+   "top_phrase_count": 64
+  }
+ },
+ "c22_coverage": {
+  "devices": [
+   "laptop",
+   "desktop"
+  ],
+  "ranges": [
+   {
+    "name": "Claude Code",
+    "detail": "대화 기록 2026-11-01부터, 입력 기록 2026-01-02부터"
+   },
+   {
+    "name": "Codex",
+    "detail": "2026-01-02–2026-12-30"
+   }
+  ],
+  "codex_start": "2026-01-02",
+  "claude_log_start": "2026-11-01",
+  "claude_backfill_start": "",
+  "agy_start": "",
+  "grok_start": "",
+  "grok_end": "",
+  "goose_day": "",
+  "windows_codex": [],
+  "backfill_days": 0,
+  "history_only_prompts": 120,
+  "excluded_projects": 1,
+  "excluded_sessions": 14,
+  "unreadable": "Cursor state.vscdb (토큰 정보 없음)",
+  "tip": "Claude Code 의 cleanupPeriodDays 를 늘려 두면 내년 결산이 완전해진다",
+  "irrecoverable": "자동 삭제된 대화 기록과 지운 웹 대화는 빠졌다"
+ }
+}

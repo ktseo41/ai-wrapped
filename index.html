@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Wrapped 설정 — 나의 AI 연말결산</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #111111; --muted: #6b6b6b; --line: #111111; --soft: #e9e9e9; --red: #e30613;
+    --font: "Pretendard", "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111111; --fg: #f2f2f2; --muted: #9a9a9a; --line: #f2f2f2; --soft: #2a2a2a; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.55; word-break: keep-all; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 48px; }
+  header { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: end; border-bottom: 3px solid var(--line); padding-bottom: 20px; }
+  header h1 { margin: 0; font-size: clamp(36px, 6vw, 64px); line-height: .95; letter-spacing: -.04em; font-weight: 800; }
+  header p { margin: 12px 0 0; color: var(--muted); max-width: 34em; }
+  .mark { width: 44px; height: 44px; background: var(--red); }
+  section { border-top: 2px solid var(--line); padding: 18px 0 26px; }
+  section:first-child { border-top: 0; padding-top: 0; }
+  .num { font-size: 13px; font-weight: 600; letter-spacing: .06em; color: var(--muted); }
+  h2 { margin: 2px 0 6px; font-size: 22px; letter-spacing: -.02em; }
+  .hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  label { cursor: pointer; }
+  .opts { display: grid; gap: 8px; }
+  .opts.cols { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .opt { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--soft); }
+  .opt:has(input:checked) { border-color: var(--line); }
+  .opt input { margin: 3px 0 0; accent-color: var(--red); width: 16px; height: 16px; }
+  .opt b { font-weight: 650; }
+  .opt small { display: block; color: var(--muted); font-size: 13px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .field span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  input[type=text], input[type=date], textarea, select {
+    width: 100%; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--muted); padding: 9px 10px; border-radius: 0;
+  }
+  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, .opt:has(input:focus-visible) { outline: 2px solid var(--red); outline-offset: 2px; }
+  textarea { min-height: 76px; resize: vertical; }
+  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 2px solid var(--line); }
+  .quick label { padding: 16px; display: grid; gap: 4px; }
+  .quick label + label { border-left: 2px solid var(--line); }
+  .quick input { position: absolute; opacity: 0; pointer-events: none; }
+  .quick label:has(input:checked) { background: var(--fg); color: var(--bg); }
+  .quick label:has(input:checked) small { color: var(--bg); opacity: .8; }
+  .quick label:has(input:focus-visible) { outline: 2px solid var(--red); outline-offset: -6px; }
+  .quick b { font-size: 18px; }
+  .quick small { color: var(--muted); font-size: 13px; }
+  body.auto .manual-only { display: none; }
+  aside { position: sticky; top: 24px; align-self: start; }
+  .out { border: 3px solid var(--line); padding: 18px; }
+  .out h2 { display: flex; justify-content: space-between; align-items: baseline; }
+  .out pre { margin: 0 0 14px; white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 13px; line-height: 1.6; max-height: 52vh; overflow: auto; background: var(--soft); padding: 12px; }
+  button { font: inherit; font-weight: 700; border: 0; background: var(--red); color: #fff; padding: 12px 16px; cursor: pointer; width: 100%; border-radius: 0; }
+  button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); margin-top: 8px; font-weight: 600; }
+  .status { min-height: 1.4em; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .steps { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: s; font-size: 14px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 6px; padding: 8px 0; border-top: 1px solid var(--soft); }
+  .steps li::before { content: counter(s); font-weight: 800; }
+  .steps code, .hint code, .opt code { font-family: var(--mono); font-size: 12.5px; background: var(--soft); padding: 2px 6px; }
+  .agents { display: grid; gap: 6px; margin-top: 6px; }
+  .agents div { font-size: 13px; }
+  footer { grid-column: 1 / -1; border-top: 2px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; gap: 28px; padding-top: 24px; }
+    aside { position: static; }
+    .quick { grid-template-columns: 1fr; }
+    .quick label + label { border-left: 0; border-top: 2px solid var(--line); }
+  }
+</style>
+</head>
+<body class="auto">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AI Wrapped<br>2026</h1>
+      <p>내 컴퓨터에 남은 AI 사용 기록으로 음악 앱 연말결산 같은 스토리 카드를 만드는 프롬프트입니다. 아래에서 고르면 AI 코딩 에이전트에 붙여 넣을 첫 메시지가 만들어집니다. 이 페이지는 아무것도 서버로 보내지 않습니다.</p>
+    </div>
+    <div class="mark" aria-hidden="true"></div>
+  </header>
+
+  <main id="form">
+    <section>
+      <div class="num">01</div>
+      <h2>얼마나 신경 쓸까요?</h2>
+      <div class="quick" role="radiogroup" aria-label="진행 방식">
+        <label><input type="radio" name="mode" value="auto" checked><b>전부 알아서</b><small>질문 없이 기본값으로 끝까지. 결과를 보고 고치면 됩니다.</small></label>
+        <label><input type="radio" name="mode" value="manual"><b>직접 고르기</b><small>기간, 음악, 통화, 뺄 카드까지 정합니다.</small></label>
+      </div>
+    </section>
+
+    <section>
+      <div class="num">02</div>
+      <h2>카드에 쓸 이름</h2>
+      <p class="hint">호칭을 붙여도 됩니다. 비워 두면 "당신"으로 씁니다. 나중에 결과 화면에서 이름을 눌러 바꾸거나, 주소 끝에 <code>?name=새이름</code> 을 붙여 다른 이름으로 보여 줄 수 있습니다.</p>
+      <div class="field"><input type="text" id="name" placeholder="예: 민준님" autocomplete="off"></div>
+    </section>
+
+    <section>
+      <div class="num">03</div>
+      <h2>다른 기기에서도 썼나요?</h2>
+      <p class="hint">회사 노트북, 같은 PC의 Windows와 WSL, 서버처럼 지금 컴퓨터가 아닌 곳의 기록은 따로 가져와야 합니다. 기기마다 쓰는 도구가 다르면 한 곳만 보고는 결산이 크게 틀어집니다.</p>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="devices" value="none" checked><span><b>이 컴퓨터만</b></span></label>
+        <label class="opt"><input type="radio" name="devices" value="session"><span><b>다른 기기에 에이전트 세션을 열어 둘 수 있다</b><small>그 세션에 같은 집계 스크립트를 보내 숫자만 받아 옵니다. 원문이 그 기기 밖으로 나가지 않습니다.</small></span></label>
+        <label class="opt"><input type="radio" name="devices" value="copy"><span><b>있지만 세션은 못 연다</b><small>기록 폴더를 압축해 옮기는 방법을 안내받습니다. 인증 파일은 빼고요.</small></span></label>
+      </div>
+      <div class="field" id="deviceNoteWrap" style="margin-top:10px" hidden><span>어떤 기기인지 (선택)</span><input type="text" id="deviceNote" placeholder="예: Windows 노트북 WSL" autocomplete="off"></div>
+      <p class="hint" id="deviceHelp" style="margin-top:10px" hidden>오른쪽의 "다른 기기용 메시지"를 복사해서 <b>그 기기의 에이전트에도 직접</b> 붙여 넣으세요. 기기마다 사용자가 직접 시켜야 그 기기의 승인 절차에 막히지 않습니다. 그 기기는 집계 숫자만 만들어 넘깁니다.</p>
+    </section>
+
+    <section>
+      <div class="num">04</div>
+      <h2>무엇을 허락할까요?</h2>
+      <p class="hint">허락하지 않은 일은 하지 않습니다. 어떤 경우에도 대화 내용은 밖으로 보내지 않습니다.</p>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" id="pPrice" checked><span><b>모델 가격표와 환율 조회</b><small>API 요금 환산을 최신 단가로 합니다. 끄면 에이전트가 아는 값으로 "추정" 표시.</small></span></label>
+        <label class="opt"><input type="checkbox" id="pSearch" checked><span><b>처음 보는 도구 이름 검색</b><small>이름만 검색합니다.</small></span></label>
+        <label class="opt"><input type="checkbox" id="pBrowser"><span><b>로그인된 브라우저 사용</b><small>방문 기록에서 쓴 AI 웹 서비스 찾기, 각 서비스의 데이터 내보내기 신청, 구독·결제 페이지에서 플랜과 금액만 확인. 브라우저를 조작할 수 있는 에이전트일 때만 의미가 있습니다.</small></span></label>
+      </div>
+    </section>
+
+    <section>
+      <div class="num">05</div>
+      <h2>스타일</h2>
+      <p class="hint">템플릿 4종 중 하나를 고르거나 원하는 분위기를 직접 적습니다.</p>
+      <div class="opts cols">
+        <label class="opt"><input type="radio" name="style" value="swiss-grid" checked><span><b>Swiss Grid</b><small>격자, 빨강·검정·흰색, 미니멀 테크노</small></span></label>
+        <label class="opt"><input type="radio" name="style" value="neon-pulse"><span><b>Neon Pulse</b><small>형광 그라디언트, 굵은 숫자, 신스팝</small></span></label>
+        <label class="opt"><input type="radio" name="style" value="terminal-noir"><span><b>Terminal Noir</b><small>터미널·CRT 감성, 타이핑 연출</small></span></label>
+        <label class="opt"><input type="radio" name="style" value="editorial-paper"><span><b>Editorial Paper</b><small>잡지 특집호, 종이 질감, 로파이 피아노</small></span></label>
+        <label class="opt"><input type="radio" name="style" value="custom"><span><b>직접 설명</b><small>원하는 분위기를 적어 주세요</small></span></label>
+      </div>
+      <div class="field" id="customWrap" style="margin-top:10px" hidden><textarea id="custom" placeholder="예: 90년대 게임보이 화면처럼, 초록 4색, 8비트 음악"></textarea></div>
+    </section>
+
+    <section>
+      <div class="num">06</div>
+      <h2>영상으로도 뽑을까요?</h2>
+      <p class="hint">스토리를 세로 MP4 영상으로도 만듭니다. 컴퓨터에 <code>ffmpeg</code> 가 있어야 하고, 시간이 더 걸립니다.</p>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" id="video"><span><b>세로 영상(MP4)도 만들기</b><small>영상은 쉽게 퍼지므로 기본으로 이름을 가립니다.</small></span></label>
+        <label class="opt" id="videoNameWrap" hidden><input type="checkbox" id="videoName"><span><b>영상에도 내 이름 넣기</b><small>체크하지 않으면 이름 대신 "나"로 씁니다.</small></span></label>
+      </div>
+    </section>
+
+    <section class="manual-only">
+      <div class="num">07</div>
+      <h2>기간</h2>
+      <div class="row">
+        <label class="field"><span>시작</span><input type="date" id="from"></label>
+        <label class="field"><span>끝</span><input type="date" id="to"></label>
+      </div>
+    </section>
+
+
+    <section class="manual-only">
+      <div class="num">08</div>
+      <h2>배경음악</h2>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="music" value="synth" checked><span><b>즉석 합성 루프</b><small>스타일에 맞는 짧은 루프를 브라우저가 만듭니다.</small></span></label>
+        <label class="opt"><input type="radio" name="music" value="classic"><span><b>저작권이 끝난 클래식을 합성으로</b><small>바흐, 사티 같은 곡의 음표를 직접 연주합니다. 녹음 파일을 쓰지 않아 공유해도 안전합니다.</small></span></label>
+        <label class="opt"><input type="radio" name="music" value="pd"><span><b>퍼블릭 도메인·CC0 실제 녹음</b><small>공개 음원 보관소에서 녹음 자체가 퍼블릭 도메인이나 CC0 인 독주·실내악을 찾아 받습니다. 인터넷 사용을 허락합니다.</small></span></label>
+        <label class="opt"><input type="radio" name="music" value="file"><span><b>내 음악 파일</b><small>본인만 볼 때만 쓰세요. 상업 음원은 짧게 잘라도 공유하거나 영상으로 올리면 안 됩니다.</small></span></label>
+        <label class="opt"><input type="radio" name="music" value="off"><span><b>끔</b></span></label>
+      </div>
+      <div class="field" id="musicFileWrap" style="margin-top:10px" hidden><input type="text" id="musicFile" placeholder="음악 파일 경로" autocomplete="off"></div>
+    </section>
+
+    <section class="manual-only">
+      <div class="num">09</div>
+      <h2>통화와 언어</h2>
+      <div class="row">
+        <label class="field"><span>통화</span><select id="currency"><option value="both">USD와 KRW 둘 다</option><option value="USD">USD</option><option value="KRW">KRW</option></select></label>
+        <label class="field"><span>카드 언어</span><select id="lang"><option value="한국어">한국어</option><option value="English">English</option><option value="日本語">日本語</option></select></label>
+      </div>
+    </section>
+
+    <section class="manual-only">
+      <div class="num">10</div>
+      <h2>빼고 싶은 카드</h2>
+      <p class="hint">체크한 카드는 만들지 않습니다. 나중에 결과를 보고 빼도 됩니다.</p>
+      <div class="opts cols" id="cards"></div>
+    </section>
+
+    <section class="manual-only">
+      <div class="num">11</div>
+      <h2>숨길 기록</h2>
+      <p class="hint">프로젝트, 폴더, 기간, 도구, 키워드를 적으면 집계에서 완전히 뺍니다. 이름만 가리려면 "이름만 가리기"라고 적어 주세요. 비워 두고 결과를 본 뒤 말해도 됩니다.</p>
+      <textarea id="hide" placeholder="예: 회사 프로젝트 전부 빼기 / 3월 둘째 주 빼기 / payments-api 이름만 가리기"></textarea>
+    </section>
+  </main>
+
+  <aside>
+    <div class="out">
+      <h2><span>첫 메시지</span><span class="num" id="charCount"></span></h2>
+      <pre id="msg" aria-live="polite"></pre>
+      <button id="copy" type="button">복사하기</button>
+      <button id="copyFull" type="button" class="ghost">프롬프트 전문까지 함께 복사</button>
+      <button id="copySub" type="button" class="ghost" hidden>다른 기기용 메시지 복사</button>
+      <div class="status" id="status" role="status"></div>
+      <ol class="steps">
+        <li><span>빈 폴더를 하나 만들고 그 폴더에서 AI 코딩 에이전트를 실행합니다. 결과물이 이 폴더에 생깁니다.</span></li>
+        <li><span>복사한 첫 메시지를 붙여 넣습니다. 에이전트가 웹에서 프롬프트를 읽지 못하면 "프롬프트 전문까지 함께 복사"를 쓰세요.</span></li>
+        <li><span>끝나면 <code>ai-wrapped-2026/index.html</code> 을 브라우저에서 엽니다. 빼고 싶은 게 보이면 에이전트에게 말하면 다시 만듭니다.</span></li>
+      </ol>
+      <div class="hint" style="margin:14px 0 0">추천 실행 (상위 모델, 추론 high)
+        <div class="agents">
+          <div><code>claude --model opus --add-dir "$HOME"</code> 실행 후 <code>/effort high</code></div>
+          <div><code>codex -c model_reasoning_effort="high"</code></div>
+          <div><code>gemini --include-directories "$HOME"</code></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <footer>로그 파싱과 집계는 전부 내 컴퓨터 안에서 합니다. 다만 에이전트(클라우드 모델)는 작업 중 로그 일부를 읽습니다. 프롬프트 원문: <a href="prompt.md" style="color:inherit">prompt.md</a> · <a href="README.md" style="color:inherit">README</a></footer>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const val = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+  const today = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  $('from').value = `${today.getFullYear()}-01-01`;
+  $('to').value = iso(today);
+
+  const CARDS = ['총 토큰', '비용과 본전 배수', '에이전트 점유율', 'Top 모델', 'Top 프로젝트', '잔디 히트맵', '시간대', '스트릭과 바빴던 날', '작업 스타일', '말버릇', '웹 채팅', '페르소나'];
+  $('cards').innerHTML = CARDS.map((c, i) => `<label class="opt"><input type="checkbox" data-card="${c}"><span><b>${c}</b></span></label>`).join('');
+
+  // Where the prompt lives: next to this page when hosted, otherwise the local folder.
+  const hosted = /^https?:$/.test(location.protocol);
+  const base = hosted ? new URL('.', location.href).href : null;
+  const promptRef = hosted ? `${base}prompt.md` : '이 폴더의 prompt.md';
+  const tplRef = (s) => hosted ? `${base}templates/${s}.md` : `templates/${s}.md`;
+
+  function build() {
+    const auto = val('mode') === 'auto';
+    document.body.classList.toggle('auto', auto);
+    $('deviceNoteWrap').hidden = val('devices') === 'none';
+    $('deviceHelp').hidden = val('devices') !== 'session';
+    $('copySub').hidden = val('devices') !== 'session';
+    $('customWrap').hidden = val('style') !== 'custom';
+    $('musicFileWrap').hidden = val('music') !== 'file';
+    $('videoNameWrap').hidden = !$('video').checked;
+
+    const L = [];
+    L.push(`${promptRef} 를 읽고 그대로 진행해 줘.`);
+    L.push(auto ? '전부 알아서 모드로, 아래에 적은 것 말고는 묻지 말고 기본값으로 끝까지 진행해.' : '아래가 인터뷰 답이야. 여기 없는 것은 기본값으로 하고 묻지 마.');
+    L.push('');
+    const name = $('name').value.trim();
+    L.push(`- 표시 이름: ${name || '당신'}`);
+    const dev = val('devices');
+    const note = $('deviceNote').value.trim();
+    if (dev === 'none') L.push('- 다른 기기: 없음');
+    if (dev === 'session') L.push(`- 다른 기기: 있음${note ? ` (${note})` : ''}. 그 기기에는 내가 보조 기기용 메시지를 직접 붙여 넣는다. 거기서 만든 stats.<기기>.json 파일을 받으면 합쳐 줘`);
+    if (dev === 'copy') L.push(`- 다른 기기: 있음. 세션은 못 여니 기록 폴더를 압축해 옮기는 방법을 안내해 줘${note ? ` (${note})` : ''}`);
+    const allow = [];
+    if ($('pPrice').checked) allow.push('모델 가격표와 환율 조회');
+    if ($('pSearch').checked) allow.push('처음 보는 도구 이름 검색');
+    if ($('pBrowser').checked) allow.push('로그인된 브라우저로 방문 기록 조사, 데이터 내보내기 신청, 구독·결제 내역 확인');
+    L.push(`- 허락: ${allow.length ? allow.join(', ') : '인터넷과 브라우저 사용 안 함'}`);
+
+    const st = val('style');
+    if (st === 'custom') {
+      const c = $('custom').value.trim();
+      L.push(`- 스타일: 직접 설명. "${c || '(설명 없음, 먼저 물어봐)'}" 를 templates/custom-template.md 형식으로 정리해서 보여 줘`);
+    } else {
+      L.push(`- 스타일: ${tplRef(st)}`);
+    }
+    if ($('video').checked) {
+      L.push(`- 영상: 세로 MP4 영상도 만들어 줘 (10장 "영상으로 뽑기"). ${$('videoName').checked ? '영상에도 표시 이름을 넣어' : '영상에서는 이름을 가리고 "나"로 써'}`);
+    }
+
+    if (!auto) {
+      L.push(`- 기간: ${$('from').value}부터 ${$('to').value}까지`);
+      const mu = val('music');
+      const musicText = { synth: '즉석 합성 루프', classic: '저작권이 끝난 클래식을 합성으로 연주', pd: '퍼블릭 도메인·CC0 실제 녹음 (녹음 자체의 라이선스 확인, 독주·실내악, 음질 확인. 음원 찾기와 받기에 인터넷 사용 허락)', off: '끔' };
+      L.push(`- 배경음악: ${mu === 'file' ? `내 파일 ${$('musicFile').value.trim() || '(경로는 물어봐)'}` : musicText[mu]}`);
+      const cur = $('currency').value;
+      L.push(`- 통화: ${cur === 'both' ? 'USD와 KRW' : cur}, 카드 언어: ${$('lang').value}`);
+      const drop = [...document.querySelectorAll('#cards input:checked')].map((x) => x.dataset.card);
+      if (drop.length) L.push(`- 빼는 카드: ${drop.join(', ')}`);
+      const hide = $('hide').value.trim();
+      if (hide) L.push(`- 숨길 기록: ${hide.replace(/\s*\n\s*/g, ' / ')}`);
+    }
+    const text = L.join('\n');
+    $('msg').textContent = text;
+    $('charCount').textContent = `${text.length}자`;
+    return text;
+  }
+
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }
+  }
+  const say = (m) => { $('status').textContent = m; };
+
+  $('copy').addEventListener('click', async () => {
+    say((await copyText(build())) ? '복사했어요. 에이전트에 붙여 넣으세요.' : '복사하지 못했어요. 위 글을 직접 선택해 복사해 주세요.');
+  });
+  function buildSub() {
+    const allow = [];
+    if ($('pSearch').checked) allow.push('처음 보는 도구 이름 검색');
+    return [
+      `${promptRef} 를 읽어. 이 기기는 보조 기기다.`,
+      '인터뷰, 카드, HTML 은 하지 마. 0.1 준비, 1장 원칙, 4장 탐색, 6장 참조 파서(parser/parse.py)만 쓴다.',
+      '',
+      '- 할 일: 이 기기의 AI 도구 기록을 탐색해서 목록을 보여 주고, 참조 파서로 집계해 stats.<기기 이름>.json 을 만든다. Windows 와 WSL 이 같이 있으면 양쪽 다.',
+      '- 파서가 못 읽는 소스는 건너뛰고 목록만 남긴다.',
+      '- 결과 파일을 메인 기기로 옮기는 방법을 하나 골라 안내한다: 공유 클라우드 폴더, 비공개 gist(gh 로그인돼 있으면), 또는 내가 직접 옮기기. 대화 원문은 옮기지 않는다.',
+      `- 허락: ${allow.length ? allow.join(', ') : '인터넷 사용 안 함'}`,
+    ].join('\n');
+  }
+  $('copySub').addEventListener('click', async () => {
+    say((await copyText(buildSub())) ? '다른 기기용 메시지를 복사했어요. 그 기기의 에이전트에 붙여 넣으세요.' : '복사하지 못했어요.');
+  });
+  $('copyFull').addEventListener('click', async () => {
+    try {
+      const head = build();
+      const files = ['prompt.md'];
+      const st = val('style');
+      files.push(st === 'custom' ? 'templates/custom-template.md' : `templates/${st}.md`);
+      const bodies = await Promise.all(files.map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.text(); })));
+      const firstLine = head.split('\n')[0];
+      const full = head.replace(firstLine, '아래 붙여 넣은 프롬프트와 스타일 문서를 읽고 그대로 진행해 줘.') + '\n\n' + bodies.map((b, i) => `===== ${files[i]} =====\n${b}`).join('\n\n');
+      say((await copyText(full)) ? `프롬프트 전문까지 복사했어요 (${Math.round(full.length / 1000)}천 자).` : '복사하지 못했어요.');
+    } catch (e) {
+      say('프롬프트 파일을 불러오지 못했어요. 웹에 올린 페이지에서 쓰거나, 파일을 직접 복사해 주세요.');
+    }
+  });
+
+  document.getElementById('form').addEventListener('input', build);
+  document.getElementById('form').addEventListener('change', build);
+  build();
+})();
+</script>
+</body>
+</html>
