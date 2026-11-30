@@ -53,8 +53,11 @@
   .quick small { color: var(--muted); font-size: 13px; }
   body.auto .manual-only { display: none; }
   /* The panel scrolls inside itself when it is taller than the window. It sticks only within .layout, so it never covers the footer. */
-  aside { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; }
-  .out { border: 3px solid var(--line); padding: 18px; }
+  aside { position: sticky; top: 24px; align-self: start; }
+  /* The bordered box never grows past the window: the message box shrinks first, and only then does the box scroll inside its own border. */
+  .out { border: 3px solid var(--line); padding: 18px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+  .out > * { flex-shrink: 0; }
+  .out > pre { flex-shrink: 1; min-height: 96px; }
   .out h2 { display: flex; justify-content: space-between; align-items: baseline; }
   .out pre { margin: 0 0 14px; white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 13px; line-height: 1.6; max-height: 52vh; overflow: auto; background: var(--soft); padding: 12px; }
   button { font: inherit; font-weight: 700; border: 0; background: var(--red); color: #fff; padding: 12px 16px; cursor: pointer; width: 100%; border-radius: 0; }
@@ -73,7 +76,8 @@
   @media (max-width: 860px) {
     .wrap { padding-top: 24px; }
     .layout { grid-template-columns: 1fr; gap: 28px; margin: 28px 0; }
-    aside { position: static; max-height: none; overflow: visible; }
+    aside { position: static; }
+    .out { max-height: none; overflow: visible; }
     .out pre { max-height: 52vh; }
     .quick { grid-template-columns: 1fr; }
     .quick label + label { border-left: 0; border-top: 2px solid var(--line); }
