@@ -643,8 +643,9 @@
  "c20_persona": {
   "title": "오후의 리팩터러",
   "evidence": {
-   "agent_ops_topic_pct": 6.0,
-   "agent_ops_rank": 5,
+   "agent_direction_topic_pct": 0.8,
+   "ai_tools_topic_pct": 6.0,
+   "explicit_delegation_prompts": 18,
    "subagent_response_pct": 12.0,
    "codex_delegated_sessions": 40,
    "codex_exec_sessions": 25,
