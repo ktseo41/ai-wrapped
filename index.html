@@ -16,8 +16,9 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.55; word-break: keep-all; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 48px; }
-  header { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: end; border-bottom: 3px solid var(--line); padding-bottom: 20px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 48px; margin: 48px 0; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: end; border-bottom: 3px solid var(--line); padding-bottom: 20px; }
   header h1 { margin: 0; font-size: clamp(36px, 6vw, 64px); line-height: .95; letter-spacing: -.04em; font-weight: 800; }
   header p { margin: 12px 0 0; color: var(--muted); max-width: 34em; }
   .mark { width: 44px; height: 44px; background: var(--red); }
@@ -51,7 +52,8 @@
   .quick b { font-size: 18px; }
   .quick small { color: var(--muted); font-size: 13px; }
   body.auto .manual-only { display: none; }
-  aside { position: sticky; top: 24px; align-self: start; }
+  /* The panel scrolls inside itself when it is taller than the window. It sticks only within .layout, so it never covers the footer. */
+  aside { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; }
   .out { border: 3px solid var(--line); padding: 18px; }
   .out h2 { display: flex; justify-content: space-between; align-items: baseline; }
   .out pre { margin: 0 0 14px; white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 13px; line-height: 1.6; max-height: 52vh; overflow: auto; background: var(--soft); padding: 12px; }
@@ -64,10 +66,15 @@
   .steps code, .hint code, .opt code { font-family: var(--mono); font-size: 12.5px; background: var(--soft); padding: 2px 6px; }
   .agents { display: grid; gap: 6px; margin-top: 6px; }
   .agents div { font-size: 13px; }
-  footer { grid-column: 1 / -1; border-top: 2px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 13px; }
+  footer { border-top: 2px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 13px; }
+  @media (max-height: 820px) {
+    .out pre { max-height: 34vh; }
+  }
   @media (max-width: 860px) {
-    .wrap { grid-template-columns: 1fr; gap: 28px; padding-top: 24px; }
-    aside { position: static; }
+    .wrap { padding-top: 24px; }
+    .layout { grid-template-columns: 1fr; gap: 28px; margin: 28px 0; }
+    aside { position: static; max-height: none; overflow: visible; }
+    .out pre { max-height: 52vh; }
     .quick { grid-template-columns: 1fr; }
     .quick label + label { border-left: 0; border-top: 2px solid var(--line); }
   }
@@ -83,6 +90,7 @@
     <div class="mark" aria-hidden="true"></div>
   </header>
 
+  <div class="layout">
   <main id="form">
     <section>
       <div class="num">01</div>
@@ -106,7 +114,7 @@
       <p class="hint">회사 노트북, 같은 PC의 Windows와 WSL, 서버처럼 지금 컴퓨터가 아닌 곳의 기록은 따로 가져와야 합니다. 기기마다 쓰는 도구가 다르면 한 곳만 보고는 결산이 크게 틀어집니다.</p>
       <div class="opts">
         <label class="opt"><input type="radio" name="devices" value="none" checked><span><b>이 컴퓨터만</b></span></label>
-        <label class="opt"><input type="radio" name="devices" value="session"><span><b>다른 기기에 에이전트 세션을 열어 둘 수 있다</b><small>그 세션에 같은 집계 스크립트를 보내 숫자만 받아 옵니다. 원문이 그 기기 밖으로 나가지 않습니다.</small></span></label>
+        <label class="opt"><input type="radio" name="devices" value="session"><span><b>다른 기기에 에이전트 세션을 열어 둘 수 있다</b><small>그 기기의 에이전트도 같은 규칙으로 집계해서 숫자만 넘깁니다. 대화 기록 파일은 옮기지 않습니다.</small></span></label>
         <label class="opt"><input type="radio" name="devices" value="copy"><span><b>있지만 세션은 못 연다</b><small>기록 폴더를 압축해 옮기는 방법을 안내받습니다. 인증 파일은 빼고요.</small></span></label>
       </div>
       <div class="field" id="deviceNoteWrap" style="margin-top:10px" hidden><span>어떤 기기인지 (선택)</span><input type="text" id="deviceNote" placeholder="예: Windows 노트북 WSL" autocomplete="off"></div>
@@ -116,7 +124,7 @@
     <section>
       <div class="num">04</div>
       <h2>무엇을 허락할까요?</h2>
-      <p class="hint">허락하지 않은 일은 하지 않습니다. 어떤 경우에도 대화 내용은 밖으로 보내지 않습니다.</p>
+      <p class="hint">허락하지 않은 일은 하지 않습니다. 인터넷을 쓸 때도 요청에 내 기록 내용을 넣지 않습니다. 다만 클라우드 모델로 돌리면 에이전트가 읽는 기록 몇 줄과 집계 숫자는 그 모델 회사로 갑니다.</p>
       <div class="opts">
         <label class="opt"><input type="checkbox" id="pPrice" checked><span><b>모델 가격표와 환율 조회</b><small>API 요금 환산을 최신 단가로 합니다. 끄면 에이전트가 아는 값으로 "추정" 표시.</small></span></label>
         <label class="opt"><input type="checkbox" id="pSearch" checked><span><b>처음 보는 도구 이름 검색</b><small>이름만 검색합니다.</small></span></label>
@@ -217,8 +225,9 @@
       </div>
     </div>
   </aside>
+  </div>
 
-  <footer>로그 파싱과 집계는 전부 내 컴퓨터 안에서 합니다. 다만 에이전트(클라우드 모델)는 작업 중 로그 일부를 읽습니다. 프롬프트 원문: <a href="prompt.md" style="color:inherit">prompt.md</a> · <a href="README.md" style="color:inherit">README</a></footer>
+  <footer>기록을 읽어 숫자로 모으는 일은 내 컴퓨터에서 도는 스크립트가 합니다. 클라우드 모델로 돌리면 에이전트가 읽는 것(형식을 익히려고 보는 기록 몇 줄, 집계 숫자, 카드에 넣을 몇 마디)은 그 모델 회사(Anthropic, OpenAI, Google 등)로 전송되고 그 회사의 데이터 정책을 따릅니다. 그 밖의 서비스로는 보내지 않습니다. 이것도 싫다면 로컬 모델로 돌리세요. 프롬프트 원문: <a href="prompt.md" style="color:inherit">prompt.md</a> · <a href="README.md" style="color:inherit">README</a></footer>
 </div>
 
 <script>
@@ -313,10 +322,11 @@
     if ($('pSearch').checked) allow.push('처음 보는 도구 이름 검색');
     return [
       `${promptRef} 를 읽어. 이 기기는 보조 기기다.`,
-      '인터뷰, 카드, HTML 은 하지 마. 0.1 준비, 1장 원칙, 4장 탐색, 6장 참조 파서(parser/parse.py)만 쓴다.',
+      '인터뷰, 카드, HTML 은 하지 마. 0.1 준비, 1장 원칙, 4장 탐색, 6장 집계 스크립트만 쓴다.',
       '',
-      '- 할 일: 이 기기의 AI 도구 기록을 탐색해서 목록을 보여 주고, 참조 파서로 집계해 stats.<기기 이름>.json 을 만든다. Windows 와 WSL 이 같이 있으면 양쪽 다.',
-      '- 파서가 못 읽는 소스는 건너뛰고 목록만 남긴다.',
+      '- 할 일: 이 기기의 AI 도구 기록을 탐색해서 목록을 보여 주고, 집계해서 stats.<기기 이름>.json 을 만든다. Windows 와 WSL 이 같이 있으면 양쪽 다.',
+      '- 집계 스크립트: 메인 기기가 보낸 것이 있으면 먼저 코드를 읽어 1장 원칙에 맞는지 확인하고 그것을 쓴다. 없으면 6장대로 직접 짜서, 다시 읽어 확인하고, 가짜 입력으로 테스트한 뒤 돌린다. 로그 원문은 읽지 말고 집계 결과만 읽는다.',
+      '- 스크립트가 못 읽는 소스는 건너뛰고 목록만 남긴다.',
       '- 결과 파일을 메인 기기로 옮기는 방법을 하나 골라 안내한다: 공유 클라우드 폴더, 비공개 gist(gh 로그인돼 있으면), 또는 내가 직접 옮기기. 대화 원문은 옮기지 않는다.',
       `- 허락: ${allow.length ? allow.join(', ') : '인터넷 사용 안 함'}`,
     ].join('\n');
